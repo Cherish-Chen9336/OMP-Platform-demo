@@ -59,30 +59,32 @@ services:
         uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
       "
 
-  # Vue Frontend (placeholder for future)
+  # Vue Vben Admin Frontend
   frontend:
     image: node:18-alpine
     container_name: omp-frontend
     working_dir: /app
     environment:
       NODE_ENV: development
-      VITE_API_BASE_URL: http://localhost:8000
+      VITE_GLOB_API_URL: http://localhost:8000/api/v1
+      VITE_GLOB_API_TIMEOUT: 60000
     ports:
       - "5173:5173"  # Vite dev server
-      - "3000:3000"   # Alternative port
     volumes:
       - ../frontend:/app
       - frontend_node_modules:/app/node_modules
     networks:
       - omp-network
-    # Uncomment when frontend is ready
-    # command: npm run dev -- --host 0.0.0.0
+    depends_on:
+      - backend
     command: >
       sh -c "
-        echo '⏳ Frontend not yet implemented'
-        echo '📝 Will use Vue 3 + Vue Admin'
-        echo '🔗 API available at: http://localhost:8000/docs'
-        tail -f /dev/null
+        echo '📦 Installing pnpm...'
+        npm install -g pnpm
+        echo '📦 Installing dependencies...'
+        pnpm install
+        echo '🚀 Starting Vue Vben Admin...'
+        pnpm dev --host 0.0.0.0
       "
     restart: unless-stopped
 
