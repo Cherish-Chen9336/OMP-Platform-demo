@@ -21,10 +21,16 @@ from app.core.database import Base
 
 # Import all models here so Alembic can detect them
 # This is crucial for autogenerate to work!
-from app.models.user import User  # noqa: F401
-# Import future models here:
-# from app.models.vendor import Vendor  # noqa: F401
-# from app.models.customer import Customer  # noqa: F401
+# The noqa: F401 comment tells linters to ignore "imported but unused" warnings
+from app.models import (  # noqa: F401
+    User,
+    Vendor, ProductSKU, PricingPolicy,
+    Customer, Contact, Opportunity,
+    Order, OrderItem,
+    Resource, ResourceTag,
+    VendorBill, CustomerBill, Reconciliation,
+    AccountReceivable, Payment, Invoice,
+)
 
 
 # this is the Alembic Config object, which provides
