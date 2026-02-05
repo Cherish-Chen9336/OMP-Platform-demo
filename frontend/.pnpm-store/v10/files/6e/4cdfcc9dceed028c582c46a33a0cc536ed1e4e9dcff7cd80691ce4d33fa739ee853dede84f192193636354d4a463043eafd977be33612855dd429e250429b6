@@ -1,0 +1,49 @@
+export class Future {
+    #isResolved = false;
+    #isRejected = false;
+    #promise;
+    #resolve;
+    #reject;
+    constructor() {
+        this.#reject = noop;
+        this.#resolve = noop;
+        this.#promise = new Promise((resolve, reject) => {
+            this.#resolve = resolve;
+            this.#reject = reject;
+        });
+    }
+    /**
+     * Indicates if the promise has been resolved or rejected.
+     *
+     * Use isRejected to determine if it was rejected.
+     */
+    get isResolved() {
+        return this.#isResolved;
+    }
+    /**
+     * Indicates if the promise has been rejected.
+     */
+    get isRejected() {
+        return this.#isRejected;
+    }
+    get promise() {
+        return this.#promise;
+    }
+    resolve(value) {
+        if (this.#isResolved)
+            return;
+        this.#isResolved = true;
+        this.#resolve(value);
+    }
+    reject(reason) {
+        if (this.#isResolved)
+            return;
+        this.#isResolved = true;
+        this.#isRejected = true;
+        this.#reject(reason);
+    }
+}
+function noop() {
+    // do nothing
+}
+//# sourceMappingURL=Future.js.map

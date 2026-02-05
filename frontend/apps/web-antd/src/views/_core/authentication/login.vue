@@ -47,7 +47,8 @@ const formSchema = computed((): VbenFormSchema[] => {
     {
       component: 'VbenInput',
       componentProps: {
-        placeholder: $t('authentication.usernameTip'),
+        placeholder: 'Please enter email',
+        type: 'email',
       },
       dependencies: {
         trigger(values, form) {
@@ -56,18 +57,19 @@ const formSchema = computed((): VbenFormSchema[] => {
               (item) => item.value === values.selectAccount,
             );
             if (findUser) {
+              // For demo: map mock users to real test account
               form.setValues({
-                password: '123456',
-                username: findUser.value,
+                password: 'Test123456',
+                email: 'test@omp.com',
               });
             }
           }
         },
         triggerFields: ['selectAccount'],
       },
-      fieldName: 'username',
-      label: $t('authentication.username'),
-      rules: z.string().min(1, { message: $t('authentication.usernameTip') }),
+      fieldName: 'email',
+      label: 'Email',
+      rules: z.string().email({ message: 'Please enter a valid email' }).min(1),
     },
     {
       component: 'VbenInputPassword',

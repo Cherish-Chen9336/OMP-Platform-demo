@@ -1,0 +1,56 @@
+import type { MessagePortLike } from './messagePort.js';
+import type { NotifyEvent } from './notify.js';
+/**
+ * Wraps a {@link MessagePortLike} and exposes its key events through a
+ * {@link NotifyEmitter}-based interface.
+ *
+ * This class listens to the underlying port's `message`,
+ * `messageerror`, and `close` events and re-emits them as
+ * {@link NotifyEvent} instances, making it easier to subscribe to and manage
+ * notifications from a message port.
+ */
+export declare class MessagePortNotifyEvents<T extends MessagePortLike = MessagePortLike> {
+    #private;
+    constructor(port: T);
+    [Symbol.dispose](): void;
+    /**
+     * Register a handler to be called when a message is received.
+     */
+    get onMessage(): NotifyEvent<unknown>;
+    /**
+     * Return a Promise that resolves on the next message.
+     * @param signal - A signal to abort the wait.
+     * @returns A Promise that resolves with the next message received.
+     */
+    readonly awaitNextMessage: (signal?: AbortSignal) => Promise<unknown>;
+    /**
+     * Return a Promise that resolves on the close event.
+     * @param signal - A signal to abort the wait.
+     * @returns A Promise that resolves when the port is closed.
+     */
+    readonly awaitClose: (signal?: AbortSignal) => Promise<Event>;
+    /**
+     * Post a message to the underlying port.
+     * @param message - The message to post.
+     */
+    readonly postMessage: T['postMessage'];
+    /**
+     * Start the underlying port.
+     */
+    start(): void;
+    /**
+     * Close the underlying port.
+     */
+    close(): void;
+    /**
+     * Register a handler to be called when the port is closed.
+     */
+    get onClose(): NotifyEvent<Event>;
+    /**
+     * Register a handler to be called when a message error is received.
+     */
+    get onMessageError(): NotifyEvent<Error>;
+    get isClosed(): boolean;
+    get port(): T;
+}
+//# sourceMappingURL=MessagePortEvents.d.ts.map

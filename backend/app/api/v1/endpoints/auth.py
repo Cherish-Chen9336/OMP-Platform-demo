@@ -219,6 +219,39 @@ def get_current_user_profile(
     return UserResponse.model_validate(current_user)
 
 
+@router.get("/codes", response_model=list[str])
+def get_access_codes(
+    current_user: CurrentUser
+) -> list[str]:
+    """
+    Get user access codes/permissions.
+    
+    **Authentication Required:**
+    Must include valid JWT token in Authorization header.
+    
+    **Returns:**
+    List of permission codes the user has access to
+    
+    **Note:**
+    This is a placeholder implementation. In a real system,
+    this would return actual permission codes based on user roles.
+    
+    **Example:**
+    ```bash
+    curl -X GET "http://localhost:8000/api/v1/auth/codes" \\
+      -H "Authorization: Bearer <access_token>"
+    ```
+    """
+    # TODO: Implement proper permission system
+    # For now, return basic permissions based on role
+    base_codes = ["AC_100000"]  # Basic access
+    
+    if current_user.role.value in ["admin", "superadmin"]:
+        base_codes.extend(["AC_100100", "AC_100110", "AC_100120"])  # Admin permissions
+    
+    return base_codes
+
+
 @router.post("/test-token", response_model=UserResponse)
 def test_token(current_user: CurrentUser) -> UserResponse:
     """

@@ -15,7 +15,7 @@ Why use a base model?
 from datetime import datetime
 from typing import Optional
 from sqlalchemy import Column, Integer, DateTime, Boolean, ForeignKey
-from sqlalchemy.orm import declarative_mixin, declared_attr
+from sqlalchemy.orm import declarative_mixin, declared_attr, Mapped, mapped_column
 
 
 @declarative_mixin
@@ -28,7 +28,7 @@ class TimestampMixin:
     """
     
     @declared_attr
-    def created_at(cls) -> Column:
+    def created_at(cls):
         """
         Record creation timestamp.
         
@@ -44,7 +44,7 @@ class TimestampMixin:
         )
     
     @declared_attr
-    def updated_at(cls) -> Column:
+    def updated_at(cls):
         """
         Record last update timestamp.
         
@@ -74,7 +74,7 @@ class AuditMixin:
     """
     
     @declared_attr
-    def created_by(cls) -> Column:
+    def created_by(cls):
         """
         User ID who created this record.
         
@@ -90,7 +90,7 @@ class AuditMixin:
         )
     
     @declared_attr
-    def updated_by(cls) -> Column:
+    def updated_by(cls):
         """
         User ID who last updated this record.
         
@@ -128,7 +128,7 @@ class SoftDeleteMixin:
     """
     
     @declared_attr
-    def is_deleted(cls) -> Column:
+    def is_deleted(cls):
         """
         Soft delete flag.
         
@@ -144,7 +144,7 @@ class SoftDeleteMixin:
         )
     
     @declared_attr
-    def deleted_at(cls) -> Column:
+    def deleted_at(cls):
         """
         Timestamp when record was soft deleted.
         
@@ -189,7 +189,7 @@ class BaseModel(TimestampMixin, AuditMixin, SoftDeleteMixin):
     """
     
     @declared_attr
-    def id(cls) -> Column:
+    def id(cls):
         """
         Primary key field.
         

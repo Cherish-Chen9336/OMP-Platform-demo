@@ -1,0 +1,14 @@
+/**
+ * Note: This code is here to avoid a dependency on Node's 'assert' module.
+ */
+/**
+ * Asserts that a condition is true.
+ * @param condition - The condition to assert.
+ * @param msg - optional message for the assertion error.
+ * @throws {AssertionError} If the condition is false.
+ */
+export declare function assert(condition: unknown, msg?: string): asserts condition;
+export declare class AssertionError extends Error {
+    constructor(message?: string);
+}
+//# sourceMappingURL=assert.d.ts.map

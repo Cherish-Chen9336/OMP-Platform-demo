@@ -99,9 +99,17 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function fetchUserInfo() {
     let userInfo: null | UserInfo = null;
-    userInfo = await getUserInfoApi();
-    userStore.setUserInfo(userInfo);
-    return userInfo;
+    try {
+      userInfo = await getUserInfoApi();
+      userStore.setUserInfo(userInfo);
+      return userInfo;
+    } catch (error) {
+      // If fetching user info fails (e.g., token expired), clear auth and redirect to login
+      console.error('Failed to fetch user info:', error);
+      const accessStore = useAccessStore();
+      accessStore.setAccessToken(null);
+      throw error; // Re-throw to trigger re-authentication
+    }
   }
 
   function $reset() {

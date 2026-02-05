@@ -1,0 +1,56 @@
+import type { RCPBaseRequest, RequestID, ResponseCode, RPCCanceledResponseMessage, RPCCancelRequestMessage, RPCError, RPCErrorResponseMessage, RPCMessage, RPCOkRequestMessage, RPCOkResponseMessage, RPCReadyRequestMessage, RPCReadyResponseMessage, RPCRequestMessage, RPCResponse, RPCResponseMessage } from './models.js';
+export declare function isRPCBaseMessage(message: unknown): message is RPCMessage;
+export declare function isBaseRequest(message: RPCMessage): message is RCPBaseRequest;
+export declare function isBaseResponse(message: unknown): message is RPCResponse;
+export declare function isRPCErrorResponse(response: unknown): response is RPCErrorResponseMessage;
+export declare function isRPCCancelRequest(request: RPCMessage): request is RPCCancelRequestMessage;
+export declare function isRPCCanceledResponse(response: RPCResponse): response is RPCCanceledResponseMessage;
+export declare function isRPCOkRequest(request: RPCMessage): request is RPCOkRequestMessage;
+export declare function isRPCOkResponse(response: RPCMessage): response is RPCOkResponseMessage;
+export declare function isRPCReadyRequest(request: RPCMessage): request is RPCReadyRequestMessage;
+export declare function isRPCReadyResponse(response: RPCMessage): response is RPCReadyResponseMessage;
+export declare function isRPCResponse<TResult>(response: RPCMessage): response is RPCResponseMessage<TResult>;
+export declare function isRPCRequest<P>(message: RPCMessage): message is RPCRequestMessage<P>;
+/**
+ * Creates a RPC Request Message.
+ * @param id - The unique request identifier.
+ * @param method - The method name.
+ * @param params - The parameters for the request.
+ * @returns A RPC Request Message.
+ */
+export declare function createRPCMethodRequest<P>(id: RequestID, method: string, params: P): RPCRequestMessage<P>;
+/**
+ * Creates a cancel request message.
+ * @param id - The request ID to be canceled.
+ * @returns A cancel request message.
+ */
+export declare function createRPCCancelRequest(id: RequestID): RPCCancelRequestMessage;
+/**
+ * Creates a cancel request message.
+ * @param id - The request ID to be canceled.
+ * @param code - The response code
+ *   - 200 (ok) - if canceled successfully upon request.
+ *   - 408 (timeout) - if the cancellation was initiated by the server.
+ *   - 503 (unavailable) - if the server is shutting down.
+ * @returns A cancel request message.
+ */
+export declare function createRPCCanceledResponse(id: RequestID, code: ResponseCode): RPCCanceledResponseMessage;
+/**
+ * Creates a RPC Response Message.
+ * @param id - The matching request ID.
+ * @param result - the result of the request.
+ * @returns A RPC Response Message.
+ */
+export declare function createRPCResponse<TResult>(id: RequestID, result: TResult, code: ResponseCode): RPCResponseMessage<TResult>;
+/**
+ * Creates a RPC Error Message.
+ * @param id - The matching request ID for which the error occurred.
+ * @param error - The error information.
+ * @returns A RPC Error Message.
+ */
+export declare function createRPCError(id: RequestID, error: RPCError, code: ResponseCode): RPCErrorResponseMessage;
+export declare function createRPCOkRequest(id: RequestID): RPCOkRequestMessage;
+export declare function createRPCOkResponse(id: RequestID, code: ResponseCode): RPCOkResponseMessage;
+export declare function createRPCReadyRequest(id: RequestID): RPCReadyRequestMessage;
+export declare function createRPCReadyResponse(id: RequestID, code: ResponseCode): RPCReadyResponseMessage;
+//# sourceMappingURL=modelsHelpers.d.ts.map

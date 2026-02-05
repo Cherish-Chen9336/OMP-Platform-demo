@@ -1,0 +1,24 @@
+export declare class RPCRequestError extends Error {
+    constructor(message: string);
+}
+export declare class AbortRPCRequestError extends RPCRequestError {
+    constructor(message: string);
+}
+export declare class TimeoutRPCRequestError extends RPCRequestError {
+    constructor(message: string);
+}
+export declare class UnknownMethodRPCRequestError extends RPCRequestError {
+    method: string;
+    constructor(method: string, message?: string);
+}
+export declare class MalformedRPCRequestError extends RPCRequestError {
+    request?: unknown;
+    constructor(message: string, request?: unknown);
+}
+export declare class CanceledRPCRequestError extends RPCRequestError {
+    constructor(message?: string);
+}
+export declare class AlreadyDisposedError extends Error {
+    constructor();
+}
+//# sourceMappingURL=errors.d.ts.map

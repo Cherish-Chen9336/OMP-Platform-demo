@@ -1,0 +1,364 @@
+import { AbortRPCRequestError, CanceledRPCRequestError, TimeoutRPCRequestError } from './errors.js';
+import { Future } from './Future.js';
+import { MessagePortNotifyEvents } from './MessagePortEvents.js';
+import { createRPCCancelRequest, createRPCMethodRequest, createRPCOkRequest, createRPCReadyRequest, isBaseResponse, isRPCCanceledResponse, isRPCErrorResponse, isRPCReadyResponse, isRPCResponse, } from './modelsHelpers.js';
+const DefaultOkOptions = {
+    timeoutMs: 200,
+};
+/**
+ * The RPC Client.
+ */
+class RPCClientImpl {
+    #port;
+    #count = 0;
+    #options;
+    #pendingRequests = new Map();
+    #pendingRequestsByPromise = new WeakMap();
+    #defaultTimeoutMs;
+    #isReady;
+    #ready;
+    /**
+     * Create an RPC Client.
+     * @param config - The client configuration.
+     */
+    constructor(config) {
+        this.#port = new MessagePortNotifyEvents(config.port);
+        this.#options = config;
+        this.#defaultTimeoutMs = config.timeoutMs;
+        this.#isReady = false;
+        this.#ready = new Future();
+        this.#port.onMessage((msg) => this.#processMessageFromServer(msg));
+        this.#port.start();
+    }
+    /**
+     * Make a request to the RPC server.
+     *
+     * It is unlikely you need to use this method directly. Consider using `call` or `getApi` instead.
+     *
+     * @param method - The method name.
+     * @param params - The method parameters.
+     * @param options - Request options including abort signal and timeout.
+     * @returns The pending client request.
+     */
+    request(method, params, options) {
+        // Register the request.
+        const id = this.#calcId(method);
+        const request = createRPCMethodRequest(id, method, params);
+        const pendingRequest = this.#sendRequest(request, options);
+        const response = pendingRequest.response.then(handleResponse);
+        // Record the promise to request ID mapping.
+        this.#pendingRequestsByPromise.set(response, id);
+        const clientRequest = {
+            id,
+            method,
+            response,
+            abort: pendingRequest.abort,
+            cancel: pendingRequest.cancel,
+            get isResolved() {
+                return pendingRequest.isResolved;
+            },
+            get isCanceled() {
+                return pendingRequest.isCanceled;
+            },
+        };
+        return clientRequest;
+        function handleResponse(res) {
+            if (isRPCErrorResponse(res)) {
+                throw res.error;
+            }
+            if (isRPCCanceledResponse(res)) {
+                throw new CanceledRPCRequestError(`Request ${id} was canceled`);
+            }
+            if (isRPCResponse(res)) {
+                return res.result;
+            }
+            throw new Error(`Malformed response for request ${id}`); // Should not happen.
+        }
+    }
+    #sendRequest(request, options = {}) {
+        // Register the request.
+        const id = request.id;
+        const requestType = request.type;
+        let isResolved = false;
+        let isCanceled = false;
+        const timeoutMs = options.timeoutMs ?? this.#defaultTimeoutMs;
+        const timeoutSignal = timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined;
+        const future = new Future();
+        options.signal?.addEventListener('abort', abort);
+        timeoutSignal?.addEventListener('abort', timeoutHandler);
+        const response = future.promise;
+        const cancelRequest = () => this.#port.postMessage(createRPCCancelRequest(id));
+        const cancel = async () => {
+            if (isResolved || isCanceled)
+                return isCanceled;
+            cancelRequest();
+            await response.catch(() => { });
+            return isCanceled;
+        };
+        const pendingRequest = {
+            id,
+            request,
+            response,
+            handleResponse,
+            abort,
+            cancel,
+            get isResolved() {
+                return isResolved;
+            },
+            get isCanceled() {
+                return isCanceled;
+            },
+        };
+        this.#pendingRequests.set(id, pendingRequest);
+        this.#pendingRequestsByPromise.set(response, id);
+        const cleanup = () => {
+            options.signal?.removeEventListener('abort', abort);
+            timeoutSignal?.removeEventListener('abort', timeoutHandler);
+            this.#cleanupPendingRequest(pendingRequest);
+        };
+        this.#port.postMessage(request);
+        return pendingRequest;
+        function timeoutHandler() {
+            abort(new TimeoutRPCRequestError(`Request ${requestType} ${id} timed out after ${timeoutMs} ms`));
+        }
+        function abort(reason) {
+            if (isResolved || isCanceled)
+                return;
+            isCanceled = true;
+            cancelRequest();
+            reason = reason instanceof Event ? undefined : reason;
+            reason ??= `Request ${id} aborted`;
+            reason = typeof reason === 'string' ? new AbortRPCRequestError(reason) : reason;
+            cleanup();
+            future.reject(reason);
+        }
+        function handleResponse(res) {
+            // Do not process anything if already resolved or canceled.
+            if (isResolved || isCanceled)
+                return;
+            isResolved = true;
+            if (isRPCCanceledResponse(res)) {
+                isCanceled = true;
+            }
+            cleanup();
+            future.resolve(res);
+        }
+    }
+    /**
+     * Check the health of the RPC server.
+     * @param options - used to set timeout and abort signal.
+     * @returns resolves to true if the server is OK, false on timeout.
+     */
+    async isOK(options = DefaultOkOptions) {
+        try {
+            const req = this.#sendRequest(createRPCOkRequest(this.#calcId('isOK')), options);
+            const res = await req.response;
+            return isBaseResponse(res) && res.type === 'ok' && res.code === 200;
+        }
+        catch {
+            return false;
+        }
+    }
+    /**
+     * The current known ready state of the RPC server.
+     * - `true` - The server is ready.
+     * - `false` - The server is not ready.
+     */
+    get isReady() {
+        return this.#isReady;
+    }
+    /**
+     * Check if the RPC server is ready. If already ready, returns true immediately.
+     * If not ready, sends a 'ready' request to the server.
+     * @param options - used to set timeout and abort signal.
+     * @returns resolves to true when the server is ready, rejects if the request times out or fails.
+     */
+    async ready(options) {
+        if (this.#isReady)
+            return true;
+        // We send the request, but we do not care about the result other than it succeeded.
+        await this.#sendRequest(createRPCReadyRequest(this.#calcId('ready')), options).response;
+        return this.#isReady; // We are returning the current state.
+    }
+    /**
+     * Call a method on the RPC server.
+     * @param method - The method name.
+     * @param params - The method parameters.
+     * @param options - Call options including abort signal.
+     * @returns A Promise with the method result.
+     */
+    call(method, params, options) {
+        const req = this.request(method, params, options);
+        return req.response;
+    }
+    /**
+     * Get the API for the given method names.
+     *
+     * This is useful passing the API to other parts of the code that do not need to know about the RPCClient.
+     *
+     * @param methods - The method names to include in the API.
+     * @returns A partial API with the requested methods.
+     */
+    getApi(methods) {
+        const apiEntries = methods.map((method) => [method, ((...params) => this.call(method, params))]);
+        return Object.fromEntries(apiEntries);
+    }
+    /**
+     * Get info about a pending request by its RequestID.
+     * @param id - The RequestID of the pending request.
+     * @returns The found pending request or undefined if not found.
+     */
+    getPendingRequestById(id) {
+        return this.#pendingRequests.get(id);
+    }
+    /**
+     * Get info about a pending request by the promise returned using `call` or an api method.
+     * @param id - The RequestID of the pending request.
+     * @returns The found pending request or undefined if not found.
+     */
+    getPendingRequestByPromise(promise) {
+        const requestId = this.#pendingRequestsByPromise.get(promise);
+        if (!requestId)
+            return undefined;
+        return this.getPendingRequestById(requestId);
+    }
+    /**
+     * Get the number of pending requests.
+     */
+    get length() {
+        return this.#pendingRequests.size;
+    }
+    #calcId(method) {
+        const suffix = this.#options.randomUUID ? this.#options.randomUUID() : `${performance.now()}`;
+        return `${method}-${++this.#count}-${suffix}`;
+    }
+    #cleanupPendingRequest(request) {
+        this.#pendingRequests.delete(request.id);
+        this.#pendingRequestsByPromise.delete(request.response);
+    }
+    #processMessageFromServer(msg) {
+        // Ignore messages that are not RPC messages
+        if (!isBaseResponse(msg))
+            return;
+        this.#handleReadyResponse(msg);
+        const pendingRequest = this.#pendingRequests.get(msg.id);
+        if (!pendingRequest)
+            return;
+        pendingRequest.handleResponse(msg);
+    }
+    /**
+     * Handle possible ready response messages.
+     * @param msg - The message to handle.
+     */
+    #handleReadyResponse(msg) {
+        if (!isRPCReadyResponse(msg))
+            return;
+        if (this.#ready.isResolved)
+            return;
+        this.#isReady = msg.code === 200;
+        this.#ready.resolve(this.#isReady);
+    }
+    /**
+     * Abort a pending request by its promise.
+     *
+     * Note: the request promise will be rejected with an AbortRequestError.
+     * @param promise - The promise returned by the request.
+     * @param reason - The reason for aborting the request.
+     * @returns True if the request was found and aborted, false otherwise.
+     */
+    abortPromise(promise, reason) {
+        const pendingRequest = this.getPendingRequestByPromise(promise);
+        if (!pendingRequest)
+            return false;
+        return this.abortRequest(pendingRequest.id, reason);
+    }
+    /**
+     * Abort a pending request by its RequestId.
+     *
+     * Note: the request promise will be rejected with an AbortRequestError.
+     * @param requestId - The RequestID of the request to abort.
+     * @param reason - The reason for aborting the request.
+     * @returns True if the request was found and aborted, false otherwise.
+     */
+    abortRequest(requestId, reason) {
+        const pendingRequest = this.getPendingRequestById(requestId);
+        if (!pendingRequest)
+            return false;
+        pendingRequest.abort(reason);
+        return true;
+    }
+    /**
+     * Abort all pending requests.
+     *
+     * Note: each request promise will be rejected with an AbortRequestError.
+     *
+     * @param reason - The reason for aborting the request.
+     */
+    abortAllRequests(reason) {
+        for (const pendingRequest of this.#pendingRequests.values()) {
+            try {
+                pendingRequest.abort(reason);
+            }
+            catch {
+                // ignore
+            }
+        }
+    }
+    /**
+     * Cancel a pending request by its RequestID.
+     *
+     * Tries to cancel the request by sending a cancel request to the server and waiting for the response.
+     * @param id - The RequestID of the request to cancel.
+     * @returns resolves to true if the request was found and canceled, false otherwise.
+     */
+    async cancelRequest(id) {
+        const pendingRequest = this.getPendingRequestById(id);
+        if (!pendingRequest)
+            return false;
+        return await pendingRequest.cancel();
+    }
+    /**
+     * Cancel a pending request by its Promise.
+     *
+     * Tries to cancel the request by sending a cancel request to the server and waiting for the response.
+     * @param id - The RequestID of the request to cancel.
+     * @returns resolves to true if the request was found and canceled, false otherwise.
+     */
+    async cancelPromise(promise) {
+        const request = this.getPendingRequestByPromise(promise);
+        if (!request)
+            return false;
+        return this.cancelRequest(request.id);
+    }
+    /**
+     * Set the default timeout for requests. Requests can override this value.
+     * @param timeoutMs - the timeout in milliseconds
+     */
+    setTimeout(timeoutMs) {
+        this.#defaultTimeoutMs = timeoutMs;
+    }
+    /**
+     * Dispose of the RPC client, aborting all pending requests and closing the port if specified in options.
+     */
+    [Symbol.dispose]() {
+        this.abortAllRequests(new Error('RPC Client disposed'));
+        this.#pendingRequests.clear();
+        if (this.#options.closePortOnDispose) {
+            this.#port.close();
+        }
+        this.#port[Symbol.dispose]();
+    }
+}
+/**
+ * The RPC Client.
+ */
+export class RPCClient extends RPCClientImpl {
+    /**
+     * Create an RPC Client.
+     * @param config - The client configuration.
+     */
+    constructor(config) {
+        super(config);
+    }
+}
+//# sourceMappingURL=client.js.map

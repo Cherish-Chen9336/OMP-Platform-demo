@@ -1,0 +1,39 @@
+import type { MessagePortLike } from './messagePort.js';
+import type { RPCProtocol, RPCProtocolMethodNames } from './protocol.js';
+export interface RPCServerOptions {
+    /**
+     * If true, the server will close the message port when disposed.
+     * @default false
+     */
+    closePortOnDispose?: boolean;
+    /**
+     * If true, the server will respond with an error message for unknown or malformed requests.
+     * @default false
+     */
+    returnMalformedRPCRequestError?: boolean;
+}
+export interface RPCServerConfiguration extends RPCServerOptions {
+    /**
+     * The message port to use for communication.
+     */
+    port: MessagePortLike;
+}
+declare class RPCServerImpl<ServerApi, PApi extends RPCProtocol<ServerApi> = RPCProtocol<ServerApi>, MethodsNames extends RPCProtocolMethodNames<PApi> = RPCProtocolMethodNames<PApi>> {
+    #private;
+    constructor(config: RPCServerConfiguration, methods: ServerApi);
+    [Symbol.dispose](): void;
+}
+/**
+ * RPC Server implementation.
+ * @param ServerApi - The API methods of the server.
+ */
+export declare class RPCServer<ServerApi> extends RPCServerImpl<ServerApi> {
+    /**
+     *
+     * @param config - The server configuration, including the message port and options.
+     * @param methods - The methods to implement the API.
+     */
+    constructor(config: RPCServerConfiguration, methods: ServerApi);
+}
+export {};
+//# sourceMappingURL=server.d.ts.map

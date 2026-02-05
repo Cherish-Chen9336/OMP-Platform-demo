@@ -89,3 +89,5 @@ docker/postgres-data/
 # Alembic
 backend/alembic/versions/*.pyc
 backend/alembic/__pycache__/
+frontend/.pnpm-store/
+test_login.*

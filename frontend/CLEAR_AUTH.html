@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Auth Storage</title>
+</head>
+<body>
+    <h1>Clearing Authentication Storage...</h1>
+    <script>
+        // Clear all localStorage
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Show success message
+        document.write('<h2 style="color: green;">✅ Storage cleared!</h2>');
+        document.write('<p>You can now close this tab and refresh the OMP app.</p>');
+        document.write('<a href="http://localhost:5666/">Go to OMP Login Page</a>');
+    </script>
+</body>
+</html>

@@ -2,14 +2,17 @@
 fastapi[all]==0.109.0
 uvicorn[standard]==0.27.0
 
-# Database
-sqlalchemy==2.0.25
-alembic==1.13.1
-psycopg2-binary==2.9.9
+# Database - Using latest versions for Python 3.14 compatibility
+sqlalchemy>=2.0.27  # Latest version (may support Python 3.14)
+alembic>=1.13.1
+psycopg[binary]>=3.1.18  # PostgreSQL driver v3 (has binary wheels for Python 3.14)
+# psycopg2-binary==2.9.9  # Old version, doesn't support Python 3.14
+# asyncpg==0.29.0  # Doesn't support Python 3.14 yet
 
 # Authentication & Security
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
+bcrypt==4.1.2  # Pin bcrypt version for passlib compatibility
 python-multipart==0.0.6
 
 # Configuration Management

@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
-    def assemble_cors_origins(cls, v: str | list[str]) -> list[str] | str:
+    def assemble_cors_origins(cls, v: str | list[str]) -> list[str]:
         """
         Parse CORS origins from comma-separated string or list.
         
@@ -53,10 +53,10 @@ class Settings(BaseSettings):
         - Or as a Python list in code
         """
         if isinstance(v, str) and not v.startswith("["):
-            return [i.strip() for i in v.split(",")]
-        elif isinstance(v, list):
-            return v
-        raise ValueError(v)
+            return [i.strip() for i in v.split(",") if i.strip()]
+        elif isinstance(v, list | str):
+            return v if isinstance(v, list) else []
+        return []
     
     # Admin Configuration (for initial setup)
     FIRST_SUPERUSER_EMAIL: EmailStr | None = None

@@ -1,0 +1,18 @@
+export declare class Future<T> {
+    #private;
+    constructor();
+    /**
+     * Indicates if the promise has been resolved or rejected.
+     *
+     * Use isRejected to determine if it was rejected.
+     */
+    get isResolved(): boolean;
+    /**
+     * Indicates if the promise has been rejected.
+     */
+    get isRejected(): boolean;
+    get promise(): Promise<T>;
+    resolve(value: T): void;
+    reject(reason?: unknown): void;
+}
+//# sourceMappingURL=Future.d.ts.map

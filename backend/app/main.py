@@ -83,9 +83,11 @@ app = FastAPI(
 # Configure CORS (Cross-Origin Resource Sharing)
 # This allows frontend applications to make requests to the API
 # Essential for web applications where frontend and backend are on different domains
+# In development mode with no CORS origins configured, allow all origins
+cors_origins = settings.BACKEND_CORS_ORIGINS if settings.BACKEND_CORS_ORIGINS else ["*"] if settings.DEBUG else []
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.BACKEND_CORS_ORIGINS,  # Frontend URLs
+    allow_origins=cors_origins,  # Frontend URLs
     allow_credentials=True,  # Allow cookies
     allow_methods=["*"],  # Allow all HTTP methods (GET, POST, PUT, DELETE, etc.)
     allow_headers=["*"],  # Allow all headers
@@ -153,11 +155,10 @@ async def startup_event():
     
     Note: In production, use Alembic migrations instead of create_all()
     """
-    # Create database tables (only for development/testing)
-    # In production, use Alembic migrations
-    if settings.DEBUG:
-        Base.metadata.create_all(bind=engine)
-        print("✓ Database tables created (development mode)")
+    # Database tables are created via Alembic migrations
+    # See docker-compose.yml: alembic upgrade head
+    # Removed create_all() to avoid conflicts with Alembic
+    print("✓ Using Alembic for database migrations")
     
     print(f"✓ {settings.PROJECT_NAME} v{settings.VERSION} started")
     print(f"✓ API documentation available at /docs")

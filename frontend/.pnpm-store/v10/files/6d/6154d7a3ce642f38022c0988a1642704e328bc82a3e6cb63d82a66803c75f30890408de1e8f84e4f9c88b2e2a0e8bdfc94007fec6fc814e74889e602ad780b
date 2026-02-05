@@ -1,0 +1,17 @@
+/**
+ * Cast the API methods to RPCProtocol.
+ * @param methods - The API methods.
+ * @returns the API methods as RPCProtocol.
+ */
+export function protocolDefinition(methods) {
+    return methods;
+}
+/**
+ * Cast the API methods to RPCProtocolMethods.
+ * @param apiMethods - The API methods.
+ * @returns the API methods as RPCProtocolMethods.
+ */
+export function protocolMethods(apiMethods) {
+    return apiMethods;
+}
+//# sourceMappingURL=protocol.js.map
