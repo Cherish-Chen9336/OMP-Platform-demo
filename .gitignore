@@ -1,4 +1,26 @@
-# Python
+# ===================================
+# OMP Platform - Git Ignore
+# ===================================
+
+# ===================================
+# Environment Files (CRITICAL!)
+# ===================================
+# Never commit files with secrets!
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+backend/.env
+backend/.env.local
+frontend/.env.local
+frontend/**/.env.local
+docker/.env
+
+# ===================================
+# Python Backend
+# ===================================
 __pycache__/
 *.py[cod]
 *$py.class
@@ -16,9 +38,12 @@ parts/
 sdist/
 var/
 wheels/
+pip-wheel-metadata/
+share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
 # Virtual Environment
 venv/
@@ -26,68 +51,254 @@ env/
 ENV/
 env.bak/
 venv.bak/
-
-# Environment Variables
-.env
-.env.local
-.env.*.local
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
+backend/venv/
+backend/.venv/
 
 # Testing
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 *.cover
 .hypothesis/
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-test.db
-
-# Logs
-*.log
-logs/
+.tox/
+nosetests.xml
+coverage.xml
+*.mo
+*.pot
 
 # MyPy
 .mypy_cache/
 .dmypy.json
 dmypy.json
 
-# Node (Frontend)
+# Alembic
+backend/alembic/versions/*.pyc
+backend/alembic/__pycache__/
+
+# Python profiling
+*.prof
+
+# ===================================
+# Node/Frontend
+# ===================================
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build outputs
 dist/
 dist-ssr/
 *.local
 
-# Docker
-.dockerignore
-
-# OS
-Thumbs.db
-Desktop.ini
-
-# Project specific
-backend/uploads/
-backend/temp/
+# Frontend specific
+frontend/node_modules/
 frontend/dist/
 frontend/.nuxt/
-docker/postgres-data/
-
-# Alembic
-backend/alembic/versions/*.pyc
-backend/alembic/__pycache__/
+frontend/.next/
+frontend/out/
+frontend/.cache/
+frontend/.vite/
+frontend/.turbo/
 frontend/.pnpm-store/
+
+# Package manager locks (optional - comment out if you want to track them)
+# pnpm-lock.yaml
+# package-lock.json
+# yarn.lock
+
+# ===================================
+# IDEs and Editors
+# ===================================
+.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+.history/
+
+# ===================================
+# OS Files
+# ===================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ===================================
+# Database Files
+# ===================================
+*.db
+*.sqlite
+*.sqlite3
+test.db
+*.db-journal
+
+# PostgreSQL data directory
+docker/postgres-data/
+postgres-data/
+
+# ===================================
+# Logs
+# ===================================
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ===================================
+# Certificates & Keys
+# ===================================
+# Never commit certificates or private keys!
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+ssl/
+certs/
+*.ppk
+id_rsa
+id_rsa.pub
+
+# ===================================
+# Docker
+# ===================================
+.dockerignore
+docker/data/
+docker/logs/
+docker-compose.override.yml
+
+# ===================================
+# Temporary Files
+# ===================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.temp/
+tmp/
+temp/
+
+# ===================================
+# Uploads & User Content
+# ===================================
+backend/uploads/
+backend/temp/
+backend/static/uploads/
+uploads/
+
+# ===================================
+# Project Specific
+# ===================================
+# Test/debug files
 test_login.*
+test_*.py
+test_*.sh
+test_*.js
+debug_*.py
+
+# Documentation builds
+docs/_build/
+docs/.doctrees/
+site/
+
+# Coverage reports
+coverage/
+.nyc_output/
+
+# Storybook
+storybook-static/
+
+# ===================================
+# Cloud Provider Credentials
+# ===================================
+# Never commit cloud provider keys!
+gcloud-key.json
+aws-credentials.json
+azure-credentials.json
+service-account*.json
+*-credentials.json
+
+# ===================================
+# Backup Files
+# ===================================
+*.backup
+*.old
+*.orig
+backup/
+backups/
+
+# ===================================
+# macOS
+# ===================================
+.AppleDouble
+.LSOverride
+Icon
+.DocumentRevisions-V100
+.fseventsd
+.TemporaryItems
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# ===================================
+# Windows
+# ===================================
+[Tt]humbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ===================================
+# Linux
+# ===================================
+.directory
+.Trash-*
+
+# ===================================
+# JetBrains IDEs
+# ===================================
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+.idea/**/aws.xml
+.idea/**/contentModel.xml
+.idea/**/dataSources/
+.idea/**/dataSources.ids
+.idea/**/dataSources.local.xml
+.idea/**/sqlDataSources.xml
+.idea/**/dynamic.xml
+.idea/**/uiDesigner.xml
+.idea/**/dbnavigator.xml
+
+# ===================================
+# End of .gitignore
+# ===================================
